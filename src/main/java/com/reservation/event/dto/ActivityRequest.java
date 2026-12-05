@@ -3,6 +3,7 @@ package com.reservation.event.dto;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -21,13 +22,14 @@ public record ActivityRequest(
         BigDecimal pricePerPerson,
 
         @NotNull(message = "Duration in minutes is required")
-        @Min(value = 1, message = "Duration must be at least 1 minute")
+        @Min(value = 15, message = "Duration must be at least 15 minutes")
         Integer durationMinutes,
 
         @NotNull(message = "Max capacity is required")
         @Min(value = 1, message = "Max capacity must be at least 1")
         Integer maxCapacity,
 
+        @NotEmpty(message = "At least one category is required")
         Set<Long> categoryIds
 ) {
 }

@@ -4,7 +4,6 @@ import com.reservation.event.dto.TimeSlotRequest;
 import com.reservation.event.dto.TimeSlotResponse;
 import com.reservation.event.entity.Activity;
 import com.reservation.event.entity.TimeSlot;
-import com.reservation.event.exception.BusinessRuleException;
 import com.reservation.event.exception.ResourceNotFoundException;
 import com.reservation.event.mapper.TimeSlotMapper;
 import com.reservation.event.repository.ActivityRepository;
@@ -30,13 +29,7 @@ public class TimeSlotService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Activity not found with id: " + activityId + " for hotel id: " + hotelId));
 
-        LocalDateTime endTime = request.endTime() != null
-                ? request.endTime()
-                : request.startTime().plusMinutes(activity.getDurationMinutes());
-
-        if (!endTime.isAfter(request.startTime())) {
-            throw new BusinessRuleException("End time must be after start time");
-        }
+        LocalDateTime endTime = request.startTime().plusMinutes(activity.getDurationMinutes());
 
         TimeSlot timeSlot = timeSlotMapper.toEntity(request, activity, endTime);
         TimeSlot saved = timeSlotRepository.save(timeSlot);
@@ -44,12 +37,12 @@ public class TimeSlotService {
     }
 
     @Transactional(readOnly = true)
-    public List<TimeSlotResponse> getAvailable(Long hotelId, Long activityId) {
+    public List<TimeSlotResponse> getAllByActivity(Long hotelId, Long activityId) {
         if (activityRepository.findByIdAndHotelId(activityId, hotelId).isEmpty()) {
             throw new ResourceNotFoundException(
                     "Activity not found with id: " + activityId + " for hotel id: " + hotelId);
         }
-        return timeSlotRepository.findAvailable(activityId, LocalDateTime.now()).stream()
+        return timeSlotRepository.findAllByActivityIdOrderByStartTimeAsc(activityId).stream()
                 .map(timeSlotMapper::toResponse)
                 .toList();
     }

@@ -10,6 +10,19 @@ import java.util.List;
 
 public interface TimeSlotRepository extends JpaRepository<TimeSlot, Long> {
 
-    @Query("SELECT ts FROM TimeSlot ts WHERE ts.activity.id = :activityId AND ts.availableSpots > 0 AND ts.startTime > :now ORDER BY ts.startTime ASC")
-    List<TimeSlot> findAvailable(@Param("activityId") Long activityId, @Param("now") LocalDateTime now);
+    List<TimeSlot> findAllByActivityIdOrderByStartTimeAsc(Long activityId);
+
+    @Query("""
+            SELECT s FROM TimeSlot s
+            JOIN FETCH s.activity a
+            WHERE a.hotel.id = :hotelId
+            AND s.startTime >= :from
+            AND s.startTime < :to
+            AND s.availableSpots >= :minSpots
+            ORDER BY s.startTime ASC
+            """)
+    List<TimeSlot> findAvailable(@Param("hotelId") Long hotelId,
+                                 @Param("from") LocalDateTime from,
+                                 @Param("to") LocalDateTime to,
+                                 @Param("minSpots") int minSpots);
 }

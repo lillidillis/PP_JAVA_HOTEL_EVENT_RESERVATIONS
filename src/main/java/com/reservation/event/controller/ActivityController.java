@@ -73,10 +73,10 @@ public class ActivityController {
     }
 
     @GetMapping("/{activityId}/slots")
-    public ResponseEntity<List<TimeSlotResponse>> getAvailableTimeSlots(
+    public ResponseEntity<List<TimeSlotResponse>> getTimeSlots(
             @PathVariable Long hotelId,
             @PathVariable Long activityId) {
-        return ResponseEntity.ok(timeSlotService.getAvailable(hotelId, activityId));
+        return ResponseEntity.ok(timeSlotService.getAllByActivity(hotelId, activityId));
     }
 
     @DeleteMapping("/{activityId}/slots/{slotId}")
